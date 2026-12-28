@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WORLD POWER 4.1</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101925;color:#fff;font-family:Arial,sans-serif}
+header{background:#1c3044;padding:16px;text-align:center}
+header h2{color:#55e0a6;margin:5px}
+.creator{font-size:11px;color:#b9c9d9;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}
+.stat{background:#263b50;padding:10px 3px;text-align:center;border-radius:9px;font-size:11px}
+.stat b{display:block;color:#5de3a6;font-size:17px;margin-top:5px}
+.tabs{display:flex;overflow-x:auto;background:#182b40;padding:6px;gap:3px}
+button{background:#278b69;color:white;border:0;border-radius:8px;padding:11px;margin:3px;font-weight:bold}
+button:active{opacity:.75}
+.gray{background:#42566d}.red{background:#a64747}.gold{background:#a17c32}
+.section{background:#1c2d42;margin:9px;padding:13px;border-radius:12px}
+.card{background:#2a4057;padding:12px;border-radius:9px;margin:8px 0}
+h3{color:#69e5ae}
+.row{display:flex;justify-content:space-between;gap:8px;margin:12px 0;font-size:13px}
+input,select{width:100%;padding:11px;background:#30465d;color:white;border:1px solid #52677b;border-radius:8px;margin:5px 0}
+input[type=range]{padding:0}
+.page{display:none}.page.active{display:block}
+.small{font-size:12px;color:#b9c9d9}
+.bar{height:9px;background:#354b61;border-radius:9px;overflow:hidden}
+.bar div{height:100%;background:#54dfa0}
+#map{height:340px;background:#29475c;border-radius:10px;margin-top:10px;z-index:1}
+.leaflet-container{font-family:Arial}
+.leaflet-tooltip{color:#111}
+</style>
+</head>
+<body>
+<header>
+<div class="creator">Yaradıcı: Kazım Allahverdiyev</div>
+<h2>🌍 WORLD POWER 4.1</h2>
+<small>BUILD YOUR OWN WORLD</small>
+<div id="country">🇦🇿 Azərbaycan</div>
+</header>
+
+<div class="stats">
+<div class="stat">💰 Büdcə<b id="money">5 000</b></div>
+<div class="stat">👥 Əhali<b id="pop">10M</b></div>
+<div class="stat">⭐ Güc<b id="power">20</b></div>
+<div class="stat">📈 İqtisadiyyat<b id="eco">40</b></div>
+<div class="stat">❤️ Razılıq<b id="approval">75%</b></div>
+<div class="stat">📅 Gün<b id="day">1</b></div>
+</div>
+
+<div class="tabs">
+<button onclick="page('world')">🌍 Dünya</button>
+<button onclick="page('create')">🏳️ Ölkə yarat</button>
+<button onclick="page('government')">🏛️ Dövlət</button>
+<button onclick="page('economy')">💰 İqtisadiyyat</button>
+<button onclick="page('build')">🏗️ Tikinti</button>
+<button onclick="page('war')">⚔️ Müharibə</button>
+<button onclick="page('diplomacy')">🤝 Diplomatiya</button>
+<button onclick="page('people')">👥 Əhali</button>
+<button onclick="page('research')">🔬 Elm</button>
+</div>
+
+<div id="world" class="page active"><div class="section">
+<h3>🌍 Dünya xəritəsi</h3>
+<div class="small">Ölkə seçmək üçün xəritədə onun üzərinə toxun.</div>
+<div id="map"></div>
+<div class="card">
+<div class="row"><span>Seçilmiş ölkə</span><b id="selected">Azərbaycan</b></div>
+<div class="row"><span>Münasibət</span><b id="relation">Öz ərazin</b></div>
+<button onclick="page('war')">⚔️ Müharibə</button>
+<button class="gray" onclick="page('diplomacy')">Diplomatiya</button>
+</div><div id="mapStatus" class="small">Xəritə yüklənir...</div>
+</div></div>
+
+<div id="create" class="page"><div class="section">
+<h3>🏳️ Yeni dövlət yarat</h3>
+<div class="card"><div id="flagBig" style="font-size:40px">🏳️</div>
+<label>Ölkənin adı</label><input id="newName" placeholder="Məsələn, Kazım Respublikası">
+<label>Paytaxt</label><input id="capital" placeholder="Paytaxtın adı">
+<label>Bayraq emojisi</label><input id="flag" value="🏳️">
+<label>Valyuta</label><input id="currency" value="Manat">
+<label>Şüar</label><input id="motto" placeholder="Birlik və inkişaf">
+<label>Dövlət rəngi</label><input id="color" type="color" value="#238b65">
+</div>
+<div class="card">Seçilmiş ərazi: <b id="foundingArea">Azərbaycan</b></div>
+<button onclick="createNation()">🌟 Dövlət yarat</button><div id="createMessage" class="small"></div>
+</div></div>
+
+<div id="government" class="page"><div class="section">
+<h3>🏛️ Dövlət idarəetməsi</h3>
+<label>Vergi dərəcəsi: <b id="taxVal">15%</b></label><input id="tax" type="range" min="5" max="50" value="15">
+<label>Dövlət maaşları: <b id="salaryVal">300</b></label><input id="salary" type="range" min="100" max="1000" value="300" step="50">
+<label>Təhsil büdcəsi: <b id="eduVal">15%</b></label><input id="edu" type="range" min="0" max="40" value="15">
+<label>Səhiyyə büdcəsi: <b id="healthVal">15%</b></label><input id="health" type="range" min="0" max="40" value="15">
+<label>İnfrastruktur: <b id="infraVal">10%</b></label><input id="infra" type="range" min="0" max="40" value="10">
+<button onclick="policy()">Qərarları təsdiqlə</button><div id="policyMessage" class="small"></div>
+</div></div>
+
+<div id="economy" class="page"><div class="section">
+<h3>💰 İqtisadiyyat</h3>
+<div class="row"><span>ÜDM indeksi</span><b id="gdp">40</b></div>
+<div class="row"><span>İş yerləri</span><b id="jobs">100 000</b></div>
+<div class="row"><span>İxrac</span><b id="exports">100</b></div>
+<div class="row"><span>İdxal</span><b id="imports">80</b></div>
+<button onclick="invest()">İnvestisiya (500)</button>
+<button class="gray" onclick="exportBoost()">İxracı artır (300)</button>
+</div></div>
+
+<div id="build" class="page"><div class="section"><h3>🏗️ Tikinti və inkişaf</h3><div id="buildList"></div></div></div>
+
+<div id="war" class="page"><div class="section">
+<h3>⚔️ Müharibə mərkəzi</h3>
+<div class="card">
+<div class="row"><span>Hərbi güc</span><b id="army">20</b></div>
+<div class="row"><span>Aktiv müharibələr</span><b id="wars">0</b></div>
+<div class="row"><span>Hərbi büdcə</span><b id="militaryBudget">500</b></div>
+</div>
+<div class="card"><h3>🎯 Müharibə qərarları</h3>
+Seçilmiş rəqib: <b id="enemy">Heç biri</b>
+<p class="small">Bu, ölkələrin gücünə və təsadüfi oyun nəticələrinə əsaslanan strategiya simulyasiyasıdır.</p>
+<button class="red" onclick="declareWar()">⚔️ Müharibə elan et</button>
+<button class="gold" onclick="warTurn()">Növbəti raund</button>
+<button class="gray" onclick="peace()">🕊️ Sülh müqaviləsi</button>
+</div>
+<div class="card"><h3>📊 Müharibə vəziyyəti</h3>
+<div class="row"><span>Müddət</span><b id="warDays">0</b></div>
+<div class="row"><span>Üstünlük xalı</span><b id="warScore">0</b></div>
+<div class="row"><span>Vəziyyət</span><b id="warStatus">Sülh</b></div><div id="warLog" class="small">Hazırda müharibə yoxdur.</div>
+</div>
+<div class="card"><h3>👥 Müharibənin cəmiyyətə təsiri</h3>
+<div class="row"><span>Köçkün əhali</span><b id="displaced">0</b></div>
+<div class="row"><span>Əhali dəyişikliyi</span><b id="popLoss">0</b></div>
+<div class="row"><span>İqtisadi zərər</span><b id="warDamage">0</b></div>
+<div class="row"><span>Razılıq</span><b id="warApproval">75%</b></div>
+</div>
+<div class="card"><h3>🛡️ Müdafiə və hazırlıq</h3>
+<button onclick="trainArmy()">Ordu hazırlığı (500)</button>
+<button onclick="militaryInvestment()">Müdafiə infrastrukturu (800)</button>
+</div>
+</div></div>
+
+<div id="diplomacy" class="page"><div class="section">
+<h3>🤝 Diplomatiya</h3>
+<div class="row"><span>Nüfuz</span><b id="influence">10</b></div>
+<div class="row"><span>İttifaqlar</span><b id="alliances">0</b></div>
+<button onclick="diplomacyAction()">Dostluq müqaviləsi (200)</button>
+<button class="gold" onclick="trade()">Ticarət müqaviləsi (300)</button>
+<button class="gray" onclick="aid()">Humanitar yardım (500)</button><div id="diplomacyMessage" class="small"></div>
+</div></div>
+
+<div id="people" class="page"><div class="section">
+<h3>👥 Əhali və cəmiyyət</h3>
+<div class="row"><span>Ümumi əhali</span><b id="peoplePop">10M</b></div>
+<div class="row"><span>İşsizlik</span><b id="unemployment">8%</b></div>
+<div class="row"><span>Həyat keyfiyyəti</span><b id="life">60</b></div>
+<div class="row"><span>Köçkünlər</span><b id="peopleDisplaced">0</b></div>
+<h3>❤️ Əhali razılığı</h3><div class="bar"><div id="approvalBar" style="width:75%"></div></div>
+<p class="small">Təhsil, səhiyyə, iş yerləri və təhlükəsizlik insanların həyatına təsir edir.</p>
+<button onclick="socialProgram()">Sosial proqram (400)</button>
+</div></div>
+
+<div id="research" class="page"><div class="section">
+<h3>🔬 Elmi inkişaf</h3>
+<div class="row"><span>Texnologiya</span><b id="technology">1</b></div>
+<div class="row"><span>Elm xalları</span><b id="science">0</b></div>
+<div class="card"><b>🎓 Təhsil proqramı</b><p class="small">İqtisadiyyatı və həyat keyfiyyətini inkişaf etdirir.</p><button onclick="research('education')">Araşdır (500)</button></div>
+<div class="card"><b>⚡ Enerji texnologiyası</b><p class="small">İstehsal imkanlarını artırır.</p><button onclick="research('energy')">Araşdır (700)</button></div>
+<div class="card"><b>💻 Rəqəmsal iqtisadiyyat</b><p class="small">İş yerlərini artırır.</p><button onclick="research('digital')">Araşdır (900)</button></div>
+</div></div>
+
+<div class="section"><h3>💾 Oyun yaddaşı</h3>
+<button onclick="saveGame()">Yadda saxla</button><button class="gray" onclick="loadGame()">Davam et</button><button class="red" onclick="newGame()">Yeni oyun</button><div id="saveMessage" class="small"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+let s={
+name:"Azərbaycan",capital:"Bakı",flag:"🇦🇿",currency:"Manat",motto:"",color:"#238b65",
+money:5000,population:10,power:20,economy:40,approval:75,day:1,tax:15,salary:300,
+edu:15,health:15,infra:10,factories:0,hospitals:0,schools:0,cities:1,jobs:100000,
+exports:100,imports:80,influence:10,alliances:0,life:60,technology:1,science:0,
+militaryBudget:500,wars:0,warDays:0,warScore:0,displaced:0,popLoss:0,warDamage:0,
+territories:["Azerbaijan"],relations:{},activeWar:false,enemy:""
+};
+let selected="Azerbaijan",created=false,map=null,layer=null;
+
+function page(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ el(id).classList.add("active");
+ if(id==="world"&&map)setTimeout(()=>map.invalidateSize(),150);
+}
+function update(){
+ const v={
+ money:Math.floor(s.money).toLocaleString("az-AZ"),pop:s.population.toFixed(2)+"M",power:s.power,
+ eco:s.economy,approval:Math.round(s.approval)+"%",day:s.day,country:s.flag+" "+s.name,
+ gdp:s.economy,jobs:s.jobs.toLocaleString("az-AZ"),exports:s.exports,imports:s.imports,
+ army:s.power,wars:s.wars,militaryBudget:s.militaryBudget,influence:s.influence,alliances:s.alliances,
+ peoplePop:s.population.toFixed(2)+"M",unemployment:Math.max(1,18-s.factories*2)+"%",
+ life:Math.round(s.life),peopleDisplaced:s.displaced.toLocaleString("az-AZ"),
+ displaced:s.displaced.toLocaleString("az-AZ"),popLoss:s.popLoss.toLocaleString("az-AZ"),
+ warDamage:s.warDamage.toLocaleString("az-AZ"),warApproval:Math.round(s.approval)+"%",
+ warDays:s.warDays,warScore:s.warScore,warStatus:s.activeWar?"Müharibə davam edir":"Sülh",
+ enemy:s.enemy||"Heç biri",technology:s.technology,science:s.science
+ };
+ Object.entries(v).forEach(([k,val])=>{if(el(k))el(k).innerText=val});
+ el("approvalBar").style.width=s.approval+"%";
+ el("selected").innerText=selected;el("foundingArea").innerText=selected;
+ el("relation").innerText=s.relations[selected]||(s.territories.includes(selected)?"Öz ərazin":"Neytral");
+ ["tax","salary","edu","health","infra"].forEach(id=>el(id).value=s[id]);
+ el("taxVal").innerText=s.tax+"%";el("salaryVal").innerText=s.salary;
+ el("eduVal").innerText=s.edu+"%";el("healthVal").innerText=s.health+"%";el("infraVal").innerText=s.infra+"%";
+ if(layer)layer.setStyle(style);
+}
+function style(f){
+ let n=f.properties.ADMIN||f.properties.name||"";
+ let own=s.territories.includes(n);
+ return {color:own?"#ffe28a":"#9eb9c7",weight:own?2:1,fillColor:own?s.color:"#426d7a",fillOpacity:own?.9:.7};
+}
+function startMap(){
+ if(typeof L==="undefined"){el("mapStatus").innerText="Xəritə açıla bilmədi. İnterneti yoxla.";return}
+ map=L.map("map").setView([25,15],2);
+ L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap © CARTO"}).addTo(map);
+ fetch("https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries-110m.geojson")
+ .then(r=>{if(!r.ok)throw Error("map");return r.json()})
+ .then(data=>{
+  layer=L.geoJSON(data,{style,onEachFeature:(f,l)=>{
+   let n=f.properties.ADMIN||f.properties.name||"Naməlum";
+   l.bindTooltip(n);
+   l.on("click",()=>{selected=n;update()});
+  }}).addTo(map);
+  el("mapStatus").innerText="Dünya xəritəsi hazırdır!";
+ }).catch(()=>el("mapStatus").innerText="Xəritə yüklənmədi. İnternet bağlantısını yoxla.");
+}
+function createNation(){
+ let name=el("newName").value.trim(),capital=el("capital").value.trim(),flag=el("flag").value.trim();
+ if(!name||!capital||!flag){el("createMessage").innerText="Ad, paytaxt və bayraq daxil et.";return}
+ if(created){el("createMessage").innerText="Artıq dövlət yaratmısan. Yeni oyun başlada bilərsən.";return}
+ if(s.territories.includes(selected)){el("createMessage").innerText="Öz ərazindən başqa ölkə seç.";return}
+ s.name=name;s.capital=capital;s.flag=flag;s.currency=el("currency").value;s.motto=el("motto").value;
+ s.color=el("color").value;s.territories=[selected];s.money=3000;s.population=3;s.power=10;
+ s.economy=20;s.approval=80;s.life=50;created=true;el("flagBig").innerText=flag;
+ el("createMessage").innerText="🎉 Yeni dövlət yaradıldı!";update();
+}
+function policy(){
+ let a=+el("edu").value,b=+el("health").value,c=+el("infra").value;
+ if(a+b+c>80){el("policyMessage").innerText="Təhsil, səhiyyə və infrastruktur cəmi 80%-dən çox ola bilməz.";return}
+ s.tax=+el("tax").value;s.salary=+el("salary").value;s.edu=a;s.health=b;s.infra=c;
+ s.life=Math.min(100,s.life+1);update();el("policyMessage").innerText="Dövlət siyasəti yeniləndi!";
+}
+const buildings=[
+ ["Fabrik","factory",1000],["Xəstəxana","hospital",1200],["Məktəb","school",800],
+ ["Yeni şəhər","city",2000],["Ferma","farm",700],["Neft zavodu","oil",1800],
+ ["Hava limanı","airport",2500],["Universitet","university",1500]
+];
+function buildList(){el("buildList").innerHTML=buildings.map(x=>`<div class="card"><b>🏗️ ${x[0]}</b><br><button onclick="build('${x[1]}')">Tikinti (${x[2]})</button></div>`).join("")}
+function build(t){
+ const costs={factory:1000,hospital:1200,school:800,city:2000,farm:700,oil:1800,airport:2500,university:1500};
+ if(s.money<costs[t])return alert("Büdcə kifayət etmir!");
+ s.money-=costs[t];
+ if(t==="factory"){s.factories++;s.jobs+=5000;s.power+=2}
+ if(t==="hospital"){s.hospitals++;s.approval=Math.min(100,s.approval+3);s.life=Math.min(100,s.life+3)}
+ if(t==="school"){s.schools++;s.economy++;s.life=Math.min(100,s.life+2)}
+ if(t==="city"){s.cities++;s.population++;s.economy+=2}
+ if(t==="farm")s.exports+=10;if(t==="oil"){s.exports+=30;s.power+=2}
+ if(t==="airport")s.economy+=3;if(t==="university"){s.economy+=4;s.technology++}
+ update();
+}
+function invest(){if(s.money<500)return alert("Büdcə kifayət etmir!");s.money-=500;s.economy+=2;s.jobs+=1000;update()}
+function exportBoost(){if(s.money<300)return alert("Büdcə kifayət etmir!");s.money-=300;s.exports+=20;s.economy++;update()}
+function declareWar(){
+ if(!selected||s.territories.includes(selected))return alert("Xəritədən başqa ölkə seç!");
+ if(s.activeWar)return alert("Artıq müharibə gedir!");
+ if(s.relations[selected]==="Müttəfiq")return alert("Müttəfiq ölkə ilə müharibə başlatmaq olmur!");
+ if(s.money<500)return alert("Müharibə hazırlığı üçün 500 büdcə lazımdır!");
+ s.money-=500;s.activeWar=true;s.enemy=selected;s.wars=1;s.warDays=0;s.warScore=0;
+ el("warLog").innerText=selected+" ilə müharibə başladı. Raundları oynadıqca nəticə dəyişəcək.";update();
+}
+function warTurn(){
+ if(!s.activeWar)return alert("Aktiv müharibə yoxdur!");
+ s.warDays++;let strength=s.power+s.technology*2;
+ if(Math.random()<.5){s.warScore+=Math.max(1,Math.floor(strength/8));el("warLog").innerText="Sənin dövlətin üstünlük qazandı."}
+ else{s.warScore-=Math.max(1,Math.floor(strength/10));el("warLog").innerText="Rəqib üstünlük qazandı. İqtisadi təzyiq artdı."}
+ s.warDamage+=Math.floor(30+Math.random()*80);s.displaced+=Math.floor(Math.random()*3000+1000);
+ s.popLoss+=Math.floor(Math.random()*1000+200);s.population=Math.max(.1,s.population-.01);
+ s.money-=Math.floor(100+Math.random()*100);s.economy=Math.max(0,s.economy-1);s.approval=Math.max(0,s.approval-2);
+ if(s.warScore>=15){s.territories.push(s.enemy);s.money+=1000;el("warLog").innerText+=" Sülh razılaşmasında ərazi əldə etdin!";finishWar()}
+ else if(s.warScore<=-15){el("warLog").innerText+=" Sülh danışıqlarına keçildi.";finishWar()}
+ else if(s.warDays>=10){el("warLog").innerText+=" Uzun müharibədən sonra sülh əldə edildi.";finishWar()}
+ update();
+}
+function finishWar(){s.activeWar=false;s.wars=0;s.enemy="";update()}
+function peace(){if(!s.activeWar)return alert("Müharibə yoxdur!");s.approval=Math.min(100,s.approval+2);el("warLog").innerText="Sülh müqaviləsi imzalandı.";finishWar()}
+function trainArmy(){if(s.money<500)return alert("Büdcə kifayət etmir!");s.money-=500;s.power+=3;s.militaryBudget+=100;update()}
+function militaryInvestment(){if(s.money<800)return alert("Büdcə kifayət etmir!");s.money-=800;s.power+=5;s.militaryBudget+=300;update()}
+function diplomacyAction(){
+ if(!selected||s.territories.includes(selected))return alert("Başqa ölkə seç!");
+ if(s.money<200)return alert("Büdcə kifayət etmir!");
+ s.money-=200;s.influence+=3;s.relations[selected]="Dost ölkə";update();
+ el("diplomacyMessage").innerText=selected+" ilə dostluq müqaviləsi bağlandı.";
+}
+function trade(){
+ if(!selected||s.territories.includes(selected))return alert("Başqa ölkə seç!");
+ if(s.money<300)return alert("Büdcə kifayət etmir!");
+ s.money-=300;s.exports+=15;s.relations[selected]="Ticarət tərəfdaşı";update();
+ el("diplomacyMessage").innerText="Ticarət müqaviləsi bağlandı!";
+}
+function aid(){if(s.money<500)return alert("Büdcə kifayət etmir!");s.money-=500;s.influence+=5;s.approval=Math.min(100,s.approval+2);update();el("diplomacyMessage").innerText="Humanitar yardım göndərildi!"}
+function socialProgram(){if(s.money<400)return alert("Büdcə kifayət etmir!");s.money-=400;s.approval=Math.min(100,s.approval+5);s.life=Math.min(100,s.life+5);update()}
+function research(t){
+ const costs={education:500,energy:700,digital:900},cost=costs[t];
+ if(s.money<cost)return alert("Büdcə kifayət etmir!");
+ s.money-=cost;s.technology++;s.science+=10;
+ if(t==="education"){s.life=Math.min(100,s.life+3);s.economy+=2}
+ if(t==="energy"){s.economy+=4;s.power++}
+ if(t==="digital"){s.jobs+=3000;s.economy+=3}
+ update();
+}
+function nextDay(){
+ s.day++;let income=s.population*100*s.tax/15+s.factories*30+s.exports/10;
+ let expenses=50+s.salary/20+s.edu+s.health+s.infra;s.money+=income-expenses;
+ if(s.tax>30)s.approval--;else if(s.tax<=20)s.approval=Math.min(100,s.approval+.3);
+ if(s.edu>=20)s.life=Math.min(100,s.life+.2);
+ if(s.day%10===0)s.population+=.1;
+ if(s.factories>0)s.economy=Math.min(100,s.economy+.2);
+ s.approval=Math.max(0,Math.min(100,s.approval));s.life=Math.max(0,Math.min(100,s.life));update();
+}
+function saveGame(){try{localStorage.setItem("wp41",JSON.stringify(s));localStorage.setItem("wp41created",String(created));el("saveMessage").innerText="Oyun yadda saxlanıldı!"}catch(e){el("saveMessage").innerText="Yadda saxlama mümkün olmadı."}}
+function loadGame(){
+ try{let d=localStorage.getItem("wp41");if(!d)return alert("Yaddaş tapılmadı!");
+ s=Object.assign(s,JSON.parse(d));created=localStorage.getItem("wp41created")==="true";
+ selected=s.territories[0]||"Azerbaijan";el("flagBig").innerText=s.flag;update();el("saveMessage").innerText="Oyun bərpa edildi!";
+ }catch(e){alert("Yaddaş oxunmadı!")}
+}
+function newGame(){if(!confirm("Yeni oyun başlasın? Mövcud yaddaş silinəcək."))return;localStorage.removeItem("wp41");localStorage.removeItem("wp41created");location.reload()}
+["tax","salary","edu","health","infra"].forEach(id=>el(id).addEventListener("input",()=>{
+ const labels={tax:"taxVal",salary:"salaryVal",edu:"eduVal",health:"healthVal",infra:"infraVal"};
+ el(labels[id]).innerText=el(id).value+(id==="salary"?"":"%");
+}));
+buildList();update();startMap();setInterval(nextDay,10000);
+</script>
+</body>
+</html>
